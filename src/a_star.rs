@@ -1,6 +1,6 @@
 use crate::path::Path;
 use crate::{DiscoveredSet, Graph, NodeCost};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
 use std::ops::Add;
 
@@ -14,10 +14,34 @@ where
 {
     graph: &'a G,
     discovered: DS,
+    closed: HashSet<Node>,
     previous: HashMap<Node, Node>,
     g_scores: HashMap<Node, Cost>,
     neighbors: Vec<NodeCost<Node, Cost>>,
     path: Path<Node, Cost>,
+}
+
+impl<'a, Node, Cost, DS, G> AStar<'a, Node, Cost, DS, G>
+where
+    Node: Copy + Eq + Hash,
+    Cost: Copy + Ord + Default + Add<Cost, Output = Cost>,
+    DS: DiscoveredSet<Node, Cost>,
+    G: Graph<Node, Cost>,
+{
+    //! Construction
+
+    /// Creates a new [AStar] instance.
+    pub fn new(graph: &'a G, discovered: DS) -> Self {
+        Self {
+            graph,
+            discovered,
+            closed: HashSet::new(),
+            previous: HashMap::new(),
+            g_scores: HashMap::new(),
+            neighbors: Vec::new(),
+            path: Path::new(0),
+        }
+    }
 }
 
 impl<'a, Node, Cost, DS, G> AStar<'a, Node, Cost, DS, G>
@@ -40,6 +64,11 @@ where
         while let Some(current) = self.next() {
             if current == goal {
                 return Some(self.reconstruct_path(current));
+            }
+
+            // Skip already-expanded nodes.
+            if !self.closed.insert(current) {
+                continue;
             }
 
             let current_g_score: Cost = self
@@ -70,6 +99,7 @@ where
     /// Resets the state for another iteration of the `A*` algorithm.
     fn reset(&mut self) {
         self.discovered.clear();
+        self.closed.clear();
         self.previous.clear();
         self.g_scores.clear();
     }
@@ -90,13 +120,13 @@ where
         }
     }
 
-    /// Reconstructs the path.
+    /// Reconstructs the path from `start` to `last`.
     fn reconstruct_path(&mut self, mut last: Node) -> &Path<Node, Cost> {
         self.path.clear();
         self.path.set_cost(
             self.g_scores
                 .get(&last)
-                .map(|c| *c)
+                .copied()
                 .unwrap_or(Cost::default()),
         );
         self.path.push(last);
