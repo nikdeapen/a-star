@@ -6,7 +6,7 @@
 
 This library provides a generic a-star search algorithm.
 
-    a-star = "0.0.0"
+    a-star = "0.1.0-rc.1"
 
 ## Overview
 
