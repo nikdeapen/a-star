@@ -123,12 +123,8 @@ where
     /// Reconstructs the path from `start` to `last`.
     fn reconstruct_path(&mut self, mut last: Node) -> &Path<Node, Cost> {
         self.path.clear();
-        self.path.set_cost(
-            self.g_scores
-                .get(&last)
-                .copied()
-                .unwrap_or(Cost::default()),
-        );
+        self.path
+            .set_cost(self.g_scores.get(&last).copied().unwrap_or(Cost::default()));
         self.path.push(last);
         while let Some(current) = self.previous.get(&last) {
             self.path.push(*current);

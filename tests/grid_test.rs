@@ -48,7 +48,11 @@ impl Graph<(i32, i32), u32> for GridGraph {
     }
 }
 
-fn search(graph: &GridGraph, start: (i32, i32), goal: (i32, i32)) -> Option<(Vec<(i32, i32)>, u32)> {
+fn search(
+    graph: &GridGraph,
+    start: (i32, i32),
+    goal: (i32, i32),
+) -> Option<(Vec<(i32, i32)>, u32)> {
     let discovered: MinHeap<(i32, i32), u32> = MinHeap::default();
     let mut a_star: AStar<(i32, i32), u32, MinHeap<(i32, i32), u32>, GridGraph> =
         AStar::new(graph, discovered);
